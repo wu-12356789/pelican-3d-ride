@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f3eb">
+  <title>骑向好天气 · 鹈鹕的立体漫游</title>
+  <style>
+    :root{color-scheme:light;--ink:#2e514a;--muted:#89958a;--paper:#f5f3eb;--line:#dce1d5;--green:#477d67;font-family:'Microsoft YaHei','PingFang SC',system-ui,sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);min-height:100svh;display:grid;place-items:center;padding:25px 36px}
+    button,input{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}main{width:min(1320px,100%)}
+    .masthead{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:0 5px 21px;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:11px;font-size:14px;letter-spacing:2px}.brand-mark{width:22px;height:22px;border:1px solid #809a83;border-radius:50%;display:grid;place-items:center}.brand-mark:after{content:'';width:8px;height:8px;border-radius:50%;background:#ccac68}
+    .edition{font:10px ui-monospace,Consolas,monospace;letter-spacing:2px;color:var(--muted)}
+    .stage{position:relative;isolation:isolate;margin-top:16px;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 52% 42%,#fffdf6 0%,#f0f0e4 74%,#e8edde 100%)}
+    .intro{position:absolute;top:30px;left:36px;z-index:1;pointer-events:none}.overline{color:#849586;font-size:10px;letter-spacing:3px;margin:0 0 12px}.intro h1{font-family:'STSong','SimSun',serif;font-size:clamp(26px,3vw,40px);letter-spacing:3px;font-weight:400;margin:0}.intro .sub{font-size:12px;letter-spacing:2px;color:#8b9687;margin:14px 0 0}
+    .live{position:absolute;right:30px;top:34px;display:flex;gap:9px;align-items:center;font-size:11px;letter-spacing:2px;color:#7e9280;pointer-events:none}.live i{width:6px;height:6px;background:#8ba97c;border-radius:50%;box-shadow:0 0 0 4px #8ba97c13}
+    #scene{width:100%;height:auto;aspect-ratio:1200/760;display:block;touch-action:none;cursor:grab;outline:none}#scene.dragging{cursor:grabbing}#scene:focus-visible{outline:2px solid #8aa287;outline-offset:-5px;border-radius:22px}
+    #scene path{stroke-linejoin:round}.hint{position:absolute;bottom:23px;left:32px;color:#8c9886;font-size:11px;letter-spacing:1px;pointer-events:none}.scene-number{position:absolute;right:30px;bottom:23px;color:#8c9886;font:10px monospace;letter-spacing:2px;pointer-events:none}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 4px 0}.buttons,.speed{display:flex;align-items:center;gap:10px}.control{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;color:#587063;border:1px solid #d8dfd2;border-radius:30px;padding:11px 18px;font-size:12px;white-space:nowrap;transition:background .18s,border-color .18s}.control:hover{background:#e6eadc;border-color:#bdcdb8}.control.primary{background:#426c59;color:#fffdf1;border-color:#426c59}.control.primary:hover{background:#345a49}.control[aria-pressed=true]:not(.primary){background:#e0e8d8;border-color:#a4b99a}.control svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.control:focus-visible,input:focus-visible{outline:2px solid #c59a5f;outline-offset:4px}.speed{gap:13px;font-size:12px;color:#6c8071}.speed input{width:110px;accent-color:#52795d}.speed output{width:35px;font:11px monospace}.afterword{display:flex;justify-content:space-between;margin:23px 5px 0;color:#98a08f;font-size:10px;letter-spacing:1.5px}.afterword span:last-child{font-family:monospace;letter-spacing:2px}
+    @media(min-width:1500px){main{width:min(1320px,calc((100svh - 170px)*1.65))}}
+    @media(max-width:720px){body{padding:20px 12px}.masthead{padding-bottom:15px}.edition{font-size:8px;letter-spacing:1px}.brand{font-size:12px}.intro{top:25px;left:23px}.intro .sub{font-size:10px;letter-spacing:1px}.live{top:27px;right:20px;font-size:10px;letter-spacing:1px}#scene{height:62svh;min-height:390px;max-height:620px;aspect-ratio:auto}.stage{border-radius:17px}.hint{font-size:10px;left:22px;bottom:19px}.scene-number{display:none}.toolbar{flex-wrap:wrap;gap:17px;padding-top:17px}.buttons{width:100%;justify-content:space-between;gap:6px}.control{padding:10px 13px;font-size:11px}.speed{width:100%;justify-content:center}.speed input{width:160px}.afterword{font-size:9px;letter-spacing:.5px;margin-top:19px}.afterword span:last-child{letter-spacing:1px}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="masthead"><div class="brand"><span class="brand-mark" aria-hidden="true"></span>海风骑行俱乐部</div><div class="edition">LITTLE RIDES, BIG DAYDREAMS.</div></header>
+  <section class="stage" aria-label="鹈鹕骑行立体场景">
+    <div class="intro"><p class="overline">一段没有目的地的旅程</p><h1>骑向好天气。</h1><p class="sub">风很轻，车轮刚刚好。</p></div>
+    <div class="live"><i></i><span>立体漫游</span></div>
+    <svg id="scene" viewBox="0 0 1200 760" tabindex="0" role="img" aria-labelledby="scene-title scene-description">
+      <title id="scene-title">鹈鹕骑自行车的三维 SVG 动画</title>
+      <desc id="scene-description">白色鹈鹕戴绿色头盔，系橙色围巾，踩着绿色自行车穿过微缩道路。拖动可旋转视角，滚轮或双指可缩放。方向键旋转，加减键缩放，空格暂停。</desc>
+      <defs>
+        <radialGradient id="halo"><stop stop-color="#fff5c5" stop-opacity=".65"/><stop offset="1" stop-color="#fff5c5" stop-opacity="0"/></radialGradient>
+        <radialGradient id="floor-shadow"><stop stop-color="#536849" stop-opacity=".17"/><stop offset=".6" stop-color="#536849" stop-opacity=".07"/><stop offset="1" stop-color="#536849" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="885" cy="223" r="172" fill="url(#halo)"/>
+      <circle cx="923" cy="198" r="33" fill="#e8d89e" opacity=".30"/>
+      <g stroke="#c5cebb" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".6"><path d="M910 318q9-10 18 0q9-10 18 0M981 292q6-7 13 0q6-7 13 0"/></g>
+      <ellipse cx="610" cy="644" rx="429" ry="76" fill="url(#floor-shadow)"/>
+      <g id="ground"></g><g id="decals"></g><g id="world"></g>
+    </svg>
+    <div class="hint">拖动旋转 · 滚轮 / 双指缩放</div><div class="scene-number">COASTAL STUDY &nbsp; Nº 02</div>
+  </section>
+  <div class="toolbar">
+    <div class="buttons">
+      <button class="control primary" id="play" type="button" aria-label="暂停动画"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="play-icon" d="M5 3v10M11 3v10"/></svg><span id="play-text">暂停</span></button>
+      <button class="control" id="orbit" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="8" rx="6" ry="3" transform="rotate(-25 8 8)"/><path d="m11 2 3 1-1 3"/></svg>环绕看看</button>
+      <button class="control" id="reset" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5a5 5 0 1 1-1 5M3 1v4h4"/></svg>初始视角</button>
+    </div>
+    <label class="speed" for="speed">慢一点 <input id="speed" aria-label="骑行速度" type="range" min="0.25" max="2.5" step="0.05" value="1">快一点 <output id="speed-value" for="speed">1.0×</output></label>
+  </div>
+  <footer class="afterword"><span>把着急的事，留在身后。</span><span>MADE OF VECTORS & SEA BREEZE</span></footer>
+  <noscript>请启用 JavaScript，以显示和播放三维 SVG 动画。</noscript>
+</main>
+<script>
+(() => {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg', TAU = Math.PI * 2;
+  const svg = document.getElementById('scene');
+  const palette = {white:'#fff8e5',ivory:'#eae7cf',feather:'#d6dbc6',green:'#548976',mint:'#90b29a',dark:'#30483f',rubber:'#3b4843',sand:'#d2bb8a',metal:'#c6d0c1',gold:'#e4ad4d',beak:'#f1bf61',pouch:'#e6a256',coral:'#d97b55',eye:'#293a34',grass:'#8ca078'};
+  const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  const mul=(v,s)=>[v[0]*s,v[1]*s,v[2]*s];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const norm=v=>mul(v,1/(Math.hypot(...v)||1));
+  const mix=(a,b,t)=>add(mul(a,1-t),mul(b,t));
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const identity=()=>[1,0,0,0,0,1,0,0,0,0,1,0];
+  function matrix(p,r){
+    const [sx,cx,sy,cy,sz,cz]=[Math.sin(r[0]),Math.cos(r[0]),Math.sin(r[1]),Math.cos(r[1]),Math.sin(r[2]),Math.cos(r[2])];
+    return [cz*cy,cz*sy*sx-sz*cx,cz*sy*cx+sz*sx,p[0],sz*cy,sz*sy*sx+cz*cx,sz*sy*cx-cz*sx,p[1],-sy,cy*sx,cy*cx,p[2]];
+  }
+  function multiply(a,b){
+    const m=new Array(12);
+    for(let r=0;r<3;r++){
+      for(let c=0;c<3;c++) m[r*4+c]=a[r*4]*b[c]+a[r*4+1]*b[4+c]+a[r*4+2]*b[8+c];
+      m[r*4+3]=a[r*4]*b[3]+a[r*4+1]*b[7]+a[r*4+2]*b[11]+a[r*4+3];
+    }
+    return m;
+  }
+  const point=(m,p)=>[m[0]*p[0]+m[1]*p[1]+m[2]*p[2]+m[3],m[4]*p[0]+m[5]*p[1]+m[6]*p[2]+m[7],m[8]*p[0]+m[9]*p[1]+m[10]*p[2]+m[11]];
+  const vector=(m,p)=>[m[0]*p[0]+m[1]*p[1]+m[2]*p[2],m[4]*p[0]+m[5]*p[1]+m[6]*p[2],m[8]*p[0]+m[9]*p[1]+m[10]*p[2]];
+  function node(parent,p=[0,0,0],r=[0,0,0]){const n={p,r,children:[],meshes:[]};if(parent)parent.children.push(n);return n;}
+  const roots={ground:node(),decals:node(),world:node()};
+  function geometry(vertices,faces,color,options={}){
+    const rgb=color.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));
+    const polygons=faces.map(face=>{
+      const ids=face.ids||face;
+      const center=mul(ids.reduce((sum,i)=>add(sum,vertices[i]),[0,0,0]),1/ids.length);
+      let normal=face.normal;
+      if(!normal){
+        normal=[0,0,0];
+        for(let j=1;j<ids.length-1;j++)normal=add(normal,cross(sub(vertices[ids[j]],vertices[ids[0]]),sub(vertices[ids[j+1]],vertices[ids[0]])));
+      }
+      return {ids,center,normal:norm(normal)};
+    });
+    return {vertices,faces:polygons,rgb,opacity:options.opacity??1,unlit:!!options.unlit,twoSided:!!options.twoSided,shine:options.shine??0};
+  }
+  function mesh(parent,vertices,faces,color,options){const g=geometry(vertices,faces,color,options);parent.meshes.push(g);return g;}
+  function ellipsoid(parent,p,radii,color,rotation=[0,0,0],segments=20,rings=12,minLat=-Math.PI/2,maxLat=Math.PI/2){
+    const n=node(parent,p,rotation),v=[],f=[];
+    for(let j=0;j<=rings;j++){
+      const lat=minLat+(maxLat-minLat)*j/rings;
+      for(let i=0;i<segments;i++){const a=i/segments*TAU;v.push([radii[0]*Math.cos(lat)*Math.cos(a),radii[1]*Math.sin(lat),radii[2]*Math.cos(lat)*Math.sin(a)]);}
+    }
+    for(let j=0;j<rings;j++)for(let i=0;i<segments;i++){
+      const ids=[j*segments+i,(j+1)*segments+i,(j+1)*segments+(i+1)%segments,j*segments+(i+1)%segments];
+      const c=mul(ids.reduce((s,k)=>add(s,v[k]),[0,0,0]),.25);
+      f.push({ids,normal:[c[0]/radii[0]**2,c[1]/radii[1]**2,c[2]/radii[2]**2]});
+    }
+    mesh(n,v,f,color);return n;
+  }
+  function tube(parent,points,radii,color,sides=8,options={}){
+    const v=[],f=[];
+    for(let j=0;j<points.length;j++){
+      const t=norm(sub(points[Math.min(j+1,points.length-1)],points[Math.max(0,j-1)]));
+      const u=norm(cross(t,Math.abs(t[2])<.9?[0,0,1]:[0,1,0])),w=cross(t,u);
+      const radius=typeof radii==='number'?radii:radii[j];
+      for(let i=0;i<sides;i++){const a=i/sides*TAU;v.push(add(points[j],add(mul(u,Math.cos(a)*radius),mul(w,Math.sin(a)*radius))));}
+    }
+    for(let j=0;j<points.length-1;j++)for(let i=0;i<sides;i++){
+      const ids=[j*sides+i,j*sides+(i+1)%sides,(j+1)*sides+(i+1)%sides,(j+1)*sides+i];
+      const c=mul(ids.reduce((s,k)=>add(s,v[k]),[0,0,0]),.25);
+      f.push({ids,normal:sub(c,mix(points[j],points[j+1],.5))});
+    }
+    f.push({ids:Array.from({length:sides},(_,i)=>i),normal:sub(points[0],points[1])});
+    f.push({ids:Array.from({length:sides},(_,i)=>(points.length-1)*sides+i),normal:sub(points.at(-1),points.at(-2))});
+    return mesh(parent,v,f,color,options);
+  }
+  const rod=(parent,a,b,r,color,sides=8,options={})=>tube(parent,[a,b],r,color,sides,options);
+  function ring(parent,radius,thickness,color,segments=40,sides=6,start=0,end=TAU){
+    const points=[];for(let i=0;i<=segments;i++){const a=start+(end-start)*i/segments;points.push([Math.cos(a)*radius,Math.sin(a)*radius,0]);}
+    return tube(parent,points,thickness,color,sides,{shine:.08});
+  }
+  function box(parent,p,size,color,rotation=[0,0,0]){
+    const n=node(parent,p,rotation),[x,y,z]=size.map(v=>v/2);
+    mesh(n,[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]],[
+      {ids:[0,3,2,1],normal:[0,0,-1]},{ids:[4,5,6,7],normal:[0,0,1]},
+      {ids:[0,1,5,4],normal:[0,-1,0]},{ids:[3,7,6,2],normal:[0,1,0]},
+      {ids:[0,4,7,3],normal:[-1,0,0]},{ids:[1,2,6,5],normal:[1,0,0]}
+    ],color);return n;
+  }
+  function bezier(a,b,c,d,t){return add(add(mul(a,(1-t)**3),mul(b,3*(1-t)**2*t)),add(mul(c,3*(1-t)*t*t),mul(d,t**3)));}
+  function curve(parent,a,b,c,d,radii,color,segments=14,sides=10){
+    const pts=Array.from({length:segments+1},(_,i)=>bezier(a,b,c,d,i/segments));
+    const rs=typeof radii==='number'?radii:pts.map((_,i)=>radii[0]+(radii[1]-radii[0])*i/segments);
+    return tube(parent,pts,rs,color,sides);
+  }
+  function capsule(parent,halfLength,radius,top,bottom,color,sideColor){
+    const outline=[];
+    for(let end=0;end<2;end++)for(let i=0;i<=24;i++){
+      const a=-Math.PI/2+i/24*Math.PI+end*Math.PI;
+      outline.push([(end===0?1:-1)*halfLength+Math.cos(a)*radius,Math.sin(a)*radius]);
+    }
+    const v=[...outline.map(p=>[p[0],top,p[1]]),...outline.map(p=>[p[0],bottom,p[1]])],count=outline.length;
+    mesh(parent,v,[{ids:Array.from({length:count},(_,i)=>i),normal:[0,1,0]}],color);
+    const f=[];for(let i=0;i<count;i++){const j=(i+1)%count;f.push({ids:[i,j,j+count,i+count],normal:[(outline[i][1]-outline[j][1]),0,outline[j][0]-outline[i][0]]});}
+    // Normals of the vertical skirt point away from the capsule center.
+    for(const face of f){const c=mul(face.ids.reduce((sum,i)=>add(sum,v[i]),[0,0,0]),.25);if(dot(face.normal,[c[0],0,c[2]])<0)face.normal=mul(face.normal,-1);}
+    mesh(parent,v,f,sideColor);
+  }
+  capsule(roots.ground,2.25,1.66,-.13,-.34,'#cbd2af','#adb99a');
+  capsule(roots.ground,2.55,1.03,-.055,-.14,'#ece2c8','#d5c6a4');
+  const marks=[];
+  for(let i=0;i<10;i++)for(const z of [-.76,.76]){
+    const n=node(roots.decals,[0,-.042,z]);
+    mesh(n,[[-.19,0,-.018],[.19,0,-.018],[.19,0,.018],[-.19,0,.018]],[{ids:[0,1,2,3],normal:[0,1,0]}],'#fff9df',{unlit:true});
+    marks.push({n,index:i});
+  }
+  function shadow(cx,cz,rx,rz,opacity){
+    const points=Array.from({length:48},(_,i)=>[cx+rx*Math.cos(i/48*TAU),-.03,cz+rz*Math.sin(i/48*TAU)]);
+    mesh(roots.decals,points,[{ids:points.map((_,i)=>i),normal:[0,1,0]}],'#4e5c47',{opacity,unlit:true});
+  }
+  for(let i=0;i<5;i++)shadow(.12,.10,2.08-i*.13,.52-i*.065,.022);
+  shadow(-1.55,0,.35,.14,.10);shadow(1.55,0,.35,.14,.10);
+  const bike=node(roots.world);
+  const wheels=[];
+  for(const x of [-1.55,1.55]){
+    const wheel=node(bike,[x,.84,0]);wheels.push(wheel);
+    ring(wheel,.81,.074,palette.rubber,44,8);
+    for(const z of [-.047,.047]){const side=node(wheel,[0,0,z]);ring(side,.782,.024,palette.sand,40,5);ring(side,.712,.022,palette.metal,36,5);}
+    rod(wheel,[0,0,-.12],[0,0,.12],.09,palette.metal,12,{shine:.25});
+    for(let i=0;i<16;i++){
+      const a=i/16*TAU;
+      rod(wheel,[0,0,i%2?.065:-.065],[Math.cos(a)*.705,Math.sin(a)*.705,0],.009,'#a5b7aa',4);
+    }
+    box(wheel,[.51,.47,.018],[.12,.045,.038],'#f8d383',[0,0,-.8]);
+    rod(wheel,[0,-.69,0],[0,-.64,0],.015,palette.dark,5);
+    const guard=node(bike,[x,.84,0]);ring(guard,.91,.028,palette.mint,24,6,.20,Math.PI-.20);
+  }
+  const rear=[-1.55,.84,0],front=[1.55,.84,0],crankCenter=[-.17,.94,0],seat=[-.65,2.04,0],head=[1.01,2.13,0],headLow=[1.09,1.88,0];
+  for(const [a,b] of [[seat,crankCenter],[seat,head],[headLow,crankCenter],[head,headLow]])rod(bike,a,b,.066,palette.green,10,{shine:.2});
+  for(const z of [-.12,.12]){
+    rod(bike,[-1.55,.84,z],[-.65,2.04,z*.45],.036,palette.green,8);
+    rod(bike,[-1.55,.84,z],[-.17,.94,z],.037,palette.green,8);
+    curve(bike,[1.01,2.13,z],[1.12,1.66,z],[1.32,1.06,z],[1.55,.84,z],.042,palette.green,8,8);
+  }
+  rod(bike,[-.65,2.04,0],[-.73,2.28,0],.047,palette.metal,10);
+  ellipsoid(bike,[-.73,2.29,0],[.29,.075,.16],'#795a41',[0,0,-.07],20,8);
+  rod(bike,[1.01,2.13,0],[.94,2.55,0],.045,palette.metal,10);
+  tube(bike,[[.94,2.55,-.49],[.96,2.59,-.33],[.96,2.59,.33],[.94,2.55,.49]],.035,palette.metal,8);
+  for(const z of [-.49,.49])rod(bike,[.94,2.55,z],[1.16,2.57,z],.048,'#80664b',10);
+  curve(bike,[1.12,2.57,.43],[1.55,2.49,.28],[1.41,2.08,.19],[1.19,1.75,.13],.012,palette.dark,18,5);
+  ellipsoid(bike,[1.00,2.63,.28],[.07,.045,.07],palette.gold,[0,0,0],12,6);
+  rod(bike,[1.16,1.98,0],[1.31,1.98,0],.09,palette.metal,14);
+  ellipsoid(bike,[1.315,1.98,0],[.025,.073,.073],'#fff2bd',[0,0,0],12,8);
+  rod(bike,[-1.55,.84,-.19],[-1.55,.84,.19],.035,palette.dark);
+  rod(bike,[1.55,.84,-.19],[1.55,.84,.19],.035,palette.dark);
+  // A visible chain loop connects the front chainring and rear sprocket.
+  const chain=node(bike,[0,0,.17]);
+  tube(chain,[[-1.55,.97,0],[-.17,1.115,0],[.005,.94,0],[-.17,.765,0],[-1.55,.71,0],[-1.68,.84,0],[-1.55,.97,0]],.012,'#697f6d',5);
+  const chainring=node(bike,[-.17,.94,.17]);ring(chainring,.175,.024,palette.metal,24,6);
+  rod(bike,[-.17,.94,-.30],[-.17,.94,.30],.042,palette.dark,10);
+  const crank=node(bike,crankCenter);
+  rod(crank,[0,0,.27],[.29,0,.27],.029,palette.metal,8);
+  rod(crank,[0,0,-.27],[-.29,0,-.27],.029,palette.metal,8);
+  const bird=node(bike);
+  ellipsoid(bird,[-.64,2.92,0],[.83,.60,.46],palette.white,[0,0,-.15],24,16);
+  ellipsoid(bird,[-.38,2.77,0],[.52,.39,.43],'#f2eed9',[0,0,.14],20,12);
+  for(const z of [-.18,0,.18])ellipsoid(bird,[-1.37,2.99,z],[.44,.105,.13],palette.ivory,[0,z*.3,-.23],16,8);
+  for(const side of [-1,1]){
+    ellipsoid(bird,[-.83,2.96,side*.385],[.57,.34,.15],palette.ivory,[0,side*.10,-.22],20,12);
+    for(let i=0;i<3;i++)ellipsoid(bird,[-1.03-i*.07,2.84+i*.075,side*(.44-i*.008)],[.31,.061,.054],i===0?palette.feather:'#e4e5cf',[0,side*.12,-.27-i*.12],14,6);
+  }
+  curve(bird,[-.12,2.92],[.41,3.13],[-.18,3.57],[.40,3.95],[.24,.18],palette.white,22,16);
+  ellipsoid(bird,[.41,4.03,0],[.32,.33,.265],palette.white,[0,0,-.12],24,14);
+  function billPouch(){
+    const vertices=[],faces=[],sections=18,sides=18;
+    for(let j=0;j<=sections;j++){
+      const t=j/sections,s=Math.sin(Math.PI*t);
+      for(let i=0;i<sides;i++){
+        const a=i/sides*TAU;
+        vertices.push([.60+1.30*t,3.965-.235*s+.235*s*Math.cos(a),(.008+.22*s**.65)*Math.sin(a)]);
+      }
+    }
+    for(let j=0;j<sections;j++)for(let i=0;i<sides;i++){
+      const ids=[j*sides+i,j*sides+(i+1)%sides,(j+1)*sides+(i+1)%sides,(j+1)*sides+i];
+      const a=(i+.5)/sides*TAU,t=(j+.5)/sections;
+      faces.push({ids,normal:[-.16*Math.cos(t*Math.PI),Math.cos(a),Math.sin(a)]});
+    }
+    mesh(bird,vertices,faces,palette.pouch);
+  }
+  billPouch();
+  ellipsoid(bird,[1.23,3.984,0],[.69,.063,.205],palette.beak,[0,0,-.035],28,10);
+  ellipsoid(bird,[1.85,3.956,0],[.10,.047,.055],'#d69542',[0,0,-.25],12,8);
+  for(const side of [-1,1]){
+    ellipsoid(bird,[.53,4.10,side*.235],[.091,.098,.039],'#e7d5a0',[0,0,0],16,10);
+    ellipsoid(bird,[.55,4.103,side*.267],[.061,.070,.027],palette.white,[0,0,0],16,10);
+    ellipsoid(bird,[.573,4.108,side*.289],[.034,.047,.016],palette.eye,[0,0,0],14,8);
+    ellipsoid(bird,[.581,4.126,side*.302],[.011,.014,.006],'#ffffff',[0,0,0],8,6);
+    curve(bird,[.48,4.22,side*.25],[.51,4.235,side*.265],[.56,4.235,side*.26],[.59,4.22,side*.245],.011,'#8d967b',5,5);
+  }
+  // A half-ellipsoid helmet sits above the expressive eyes.
+  ellipsoid(bird,[.37,4.225,0],[.365,.245,.31],palette.green,[0,0,-.10],24,10,-.06,Math.PI/2);
+  const helmetRim=[];for(let i=0;i<=32;i++){const a=i/32*TAU;helmetRim.push([.37+.365*Math.cos(a),4.223-.035*Math.cos(a),.31*Math.sin(a)]);}
+  tube(bird,helmetRim,.022,palette.mint,6);
+  curve(bird,[.055,4.25,0],[.11,4.54,0],[.56,4.54,0],[.72,4.21,0],.028,'#aec4a4',16,6);
+  for(const side of [-1,1]){
+    for(let i=0;i<2;i++)ellipsoid(bird,[.25+i*.19,4.335,side*.255],[.064,.025,.012],'#3f6b58',[0,0,-.15],10,6);
+    tube(bird,[[.15,4.23,side*.27],[.24,3.91,side*.25],[.59,4.23,side*.25]],.012,'#87987b',5);
+  }
+  const collar=node(bird,[.11,3.55,0],[Math.PI/2,0,0]);ring(collar,.185,.055,palette.coral,22,8);
+  ellipsoid(bird,[-.07,3.56,.16],[.10,.09,.09],'#bd6545',[0,0,0],12,8);
+  const scarf=[];
+  for(let tail=0;tail<2;tail++){
+    let parent=node(bird,[-.11,3.57-tail*.055,.16-tail*.20],[0,0,.10-tail*.15]);
+    for(let i=0;i<8-tail*2;i++){
+      const joint=node(parent,i?[-.15,0,0]:[0,0,0]);
+      box(joint,[-.075,0,0],[.16,.12-tail*.035,.025],tail?'#c2704c':palette.coral);
+      scarf.push({joint,index:i,tail});parent=joint;
+    }
+  }
+  // Both wings reach the corresponding handlebar grips.
+  for(const side of [-1,1]){
+    curve(bird,[-.18,3.10,side*.35],[.22,2.97,side*.55],[.62,2.63,side*.52],[1.04,2.62,side*.49],[.14,.065],palette.white,16,10);
+    for(let i=0;i<3;i++)ellipsoid(bird,[1.055+i*.045,2.61,side*.49],[.075,.07,.035],i===1?palette.ivory:palette.white,[0,0,.10],10,6);
+  }
+  const legs=[];
+  function foot(parent){
+    const outline=[[-.09,-.08],[-.025,-.12],[.25,-.18],[.22,-.065],[.31,0],[.22,.065],[.25,.18],[-.025,.12],[-.09,.08]];
+    const v=outline.map(p=>[p[0],.015,p[1]]);v.push([0,.10,0]);const top=v.length-1;
+    const faces=[];for(let i=0;i<outline.length;i++)faces.push([top,(i+1)%outline.length,i]);
+    faces.push({ids:outline.map((_,i)=>i),normal:[0,-1,0]});
+    mesh(parent,v,faces,palette.gold,{twoSided:true});
+  }
+  for(const side of [-1,1]){
+    const z=side*.30,upper=node(bike),lower=node(bike),knee=node(bike),ankle=node(bike);
+    rod(upper,[0,0,0],[0,.96,0],.053,palette.gold,8);
+    rod(lower,[0,0,0],[0,.98,0],.038,'#dba14b',8);
+    ellipsoid(knee,[0,0,0],[.064,.064,.064],palette.gold,[0,0,0],10,6);
+    foot(ankle);
+    box(ankle,[.045,-.025,0],[.30,.043,.18],palette.dark);
+    legs.push({side,z,upper,lower,knee,ankle});
+  }
+  const scenery=[];
+  for(let i=0;i<8;i++){
+    const z=(i%2?1:-1)*(1.20+(i%3)*.11),n=node(roots.world,[0,-.12,z]);
+    const height=.19+(i%3)*.05;
+    for(let j=0;j<3;j++){
+      const a=(j-1)*.65;
+      ellipsoid(n,[Math.sin(a)*.075,height*.45,Math.cos(a)*.045],[.028,height*.60,.025],j%2?'#9baa7d':palette.grass,[0,0,-a],8,6);
+    }
+    if(i%3===0){rod(n,[0,0,0],[.03,.32,0],.012,palette.grass,5);ellipsoid(n,[.03,.33,0],[.065,.044,.065],'#f1d082',[0,0,0],10,6);}
+    ellipsoid(n,[.12,.025,-.04],[.075,.04,.05],'#b5bd96',[0,0,.2],8,6);
+    scenery.push({n,index:i});
+  }
+  // Perspective SVG renderer: transform vertices, cull back faces, shade, then sort.
+  const camera={yaw:.57,pitch:.24,distance:11.2,targetYaw:.57,targetPitch:.24,targetDistance:11.2};
+  const target=[0,1.98,0],light=norm([-.45,.85,1]);
+  const pools={ground:[],decals:[],world:[]};
+  const layers=Object.fromEntries(Object.keys(pools).map(id=>[id,document.getElementById(id)]));
+  const colorCache=new Map();
+  let eye,right,up,forward;
+  function updateCamera(){
+    forward=[Math.sin(camera.yaw)*Math.cos(camera.pitch),Math.sin(camera.pitch),Math.cos(camera.yaw)*Math.cos(camera.pitch)];
+    eye=add(target,mul(forward,camera.distance));
+    right=[Math.cos(camera.yaw),0,-Math.sin(camera.yaw)];up=cross(forward,right);
+  }
+  function project(p){const d=sub(p,eye),depth=-dot(d,forward),scale=1080/depth;return [600+dot(d,right)*scale,430-dot(d,up)*scale,depth];}
+  function shade(g,n,c){
+    if(g.unlit)return `rgb(${g.rgb.join(',')})`;
+    const diffuse=Math.max(0,dot(n,light));
+    const half=norm(add(light,norm(sub(eye,c))));
+    const highlight=Math.pow(Math.max(0,dot(n,half)),28)*g.shine;
+    const value=Math.round((.59+.37*diffuse+highlight+Math.max(0,n[1])*.05)*80)/80;
+    const key=g.rgb.join(',')+'/'+value;
+    if(!colorCache.has(key))colorCache.set(key,`rgb(${g.rgb.map(v=>clamp(Math.round(v*value),0,255)).join(',')})`);
+    return colorCache.get(key);
+  }
+  function collect(n,parent,draw){
+    const m=multiply(parent,matrix(n.p,n.r));
+    for(const g of n.meshes){
+      const projected=g.vertices.map(v=>project(point(m,v)));
+      for(const f of g.faces){
+        const c=point(m,f.center);let normal=vector(m,f.normal);
+        const facing=dot(normal,sub(eye,c));
+        if(!g.twoSided&&facing<=0)continue;
+        if(g.twoSided&&facing<0)normal=mul(normal,-1);
+        const points=f.ids.map(i=>projected[i]);
+        if(points.some(p=>p[2]<=.1))continue;
+        draw.push({points,depth:-dot(sub(c,eye),forward),fill:shade(g,normal,c),opacity:g.opacity});
+      }
+    }
+    for(const child of n.children)collect(child,m,draw);
+  }
+  function renderLayer(name){
+    const draw=[];collect(roots[name],identity(),draw);draw.sort((a,b)=>b.depth-a.depth);
+    const pool=pools[name],layer=layers[name];
+    for(let i=0;i<draw.length;i++){
+      if(!pool[i]){const path=document.createElementNS(NS,'path');path.setAttribute('stroke-width','.45');pool.push(path);layer.appendChild(path);}
+      const d=draw[i],path=pool[i];
+      path.setAttribute('d',d.points.map((p,j)=>(j?'L':'M')+p[0].toFixed(2)+','+p[1].toFixed(2)).join('')+'Z');
+      path.setAttribute('fill',d.fill);path.setAttribute('stroke',d.opacity<1?'none':d.fill);
+      path.setAttribute('opacity',d.opacity);path.removeAttribute('display');
+    }
+    for(let i=draw.length;i<pool.length;i++)pool[i].setAttribute('display','none');
+  }
+  let running=true,orbiting=false,time=0,lastTime=0,needsRender=true;
+  const speed=document.getElementById('speed'),play=document.getElementById('play'),orbit=document.getElementById('orbit');
+  function pose(t){
+    const theta=-t*3.15,bob=Math.sin(theta*2)*.012;
+    // Keep the tires on the road; only the upper body gently rises with the pedal stroke.
+    bird.p[1]=bob;
+    crank.r[2]=theta;for(const wheel of wheels)wheel.r[2]=theta*1.55;
+    for(const leg of legs){
+      const a=theta+(leg.side<0?Math.PI:0);
+      const pedal=[crankCenter[0]+.29*Math.cos(a),crankCenter[1]+.29*Math.sin(a),leg.z];
+      const hip=[-.48,2.43+bob,leg.z],ankle=add(pedal,[0,.06,0]);
+      const dx=ankle[0]-hip[0],dy=ankle[1]-hip[1],d=Math.hypot(dx,dy);
+      const along=(.96**2-.98**2+d*d)/(2*d),h=Math.sqrt(Math.max(0,.96**2-along*along));
+      const knee=[hip[0]+dx*along/d-dy*h/d,hip[1]+dy*along/d+dx*h/d,leg.z];
+      leg.upper.p=hip;leg.upper.r[2]=Math.atan2(-(knee[0]-hip[0]),knee[1]-hip[1]);
+      leg.lower.p=knee;leg.lower.r[2]=Math.atan2(-(ankle[0]-knee[0]),ankle[1]-knee[1]);
+      leg.knee.p=knee;leg.ankle.p=pedal;
+    }
+    for(const {joint,index,tail} of scarf){joint.r[2]=Math.sin(t*5.6-index*.72+tail)*.16; joint.r[1]=Math.sin(t*3.1-index*.6)*.06;}
+    const travel=t*3.15*1.55*.884;
+    for(const {n,index} of marks)n.p[0]=((index*.68-travel)%6.8+6.8)%6.8-3.4;
+    for(const {n,index} of scenery)n.p[0]=((index*.81-travel)%6.48+6.48)%6.48-3.24;
+  }
+  function setOrbit(value){orbiting=value;orbit.setAttribute('aria-pressed',String(value));needsRender=true;}
+  function togglePlay(){
+    running=!running;
+    document.getElementById('play-text').textContent=running?'暂停':'继续';
+    document.getElementById('play-icon').setAttribute('d',running?'M5 3v10M11 3v10':'M5 2.5 12 8 5 13.5Z');
+    play.setAttribute('aria-label',running?'暂停动画':'继续动画');needsRender=true;
+  }
+  play.addEventListener('click',togglePlay);
+  orbit.addEventListener('click',()=>setOrbit(!orbiting));
+  function reset(){setOrbit(false);camera.targetYaw=.57;camera.targetPitch=.24;camera.targetDistance=11.2;needsRender=true;}
+  document.getElementById('reset').addEventListener('click',reset);
+  speed.addEventListener('input',()=>{document.getElementById('speed-value').textContent=Number(speed.value).toFixed(2).replace(/0$/,'')+'×';});
+  const pointers=new Map();let pinchDistance=0;
+  const pointerGap=()=>{const p=[...pointers.values()];return p.length===2?Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y):0;};
+  svg.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='mouse'&&event.button!==0)return;
+    pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});svg.setPointerCapture(event.pointerId);
+    pinchDistance=pointerGap();svg.classList.add('dragging');setOrbit(false);
+  });
+  svg.addEventListener('pointermove',event=>{
+    const old=pointers.get(event.pointerId);if(!old)return;
+    pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if(pointers.size===2){const gap=pointerGap();if(pinchDistance>0&&gap>0)camera.targetDistance=clamp(camera.targetDistance*pinchDistance/gap,6.2,21);pinchDistance=gap;}
+    else{camera.targetYaw-=(event.clientX-old.x)*.008;camera.targetPitch=clamp(camera.targetPitch+(event.clientY-old.y)*.006,.06,1.2);}
+    needsRender=true;
+  });
+  function release(event){pointers.delete(event.pointerId);pinchDistance=pointerGap();if(!pointers.size)svg.classList.remove('dragging');}
+  svg.addEventListener('pointerup',release);svg.addEventListener('pointercancel',release);svg.addEventListener('lostpointercapture',release);
+  svg.addEventListener('wheel',event=>{event.preventDefault();camera.targetDistance=clamp(camera.targetDistance*Math.exp(event.deltaY*.001),6.2,21);needsRender=true;},{passive:false});
+  svg.addEventListener('dblclick',reset);
+  svg.addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-',' ','Home'].includes(event.key))return;
+    event.preventDefault();setOrbit(false);
+    if(event.key==='ArrowLeft')camera.targetYaw-=.12;
+    if(event.key==='ArrowRight')camera.targetYaw+=.12;
+    if(event.key==='ArrowUp')camera.targetPitch=clamp(camera.targetPitch+.08,.06,1.2);
+    if(event.key==='ArrowDown')camera.targetPitch=clamp(camera.targetPitch-.08,.06,1.2);
+    if(event.key==='+'||event.key==='=')camera.targetDistance=clamp(camera.targetDistance-.5,6.2,21);
+    if(event.key==='-')camera.targetDistance=clamp(camera.targetDistance+.5,6.2,21);
+    if(event.key===' ')togglePlay();if(event.key==='Home')reset();needsRender=true;
+  });
+  document.addEventListener('visibilitychange',()=>{lastTime=0;needsRender=true;});
+  function frame(now){
+    requestAnimationFrame(frame);
+    if(document.hidden){lastTime=0;return;}
+    const dt=lastTime?Math.min((now-lastTime)/1000,.05):0;lastTime=now;
+    if(running){time+=dt*Number(speed.value);if(orbiting)camera.targetYaw+=dt*.23;needsRender=true;}
+    const ease=1-Math.exp(-dt*12);
+    for(const [name,targetName] of [['yaw','targetYaw'],['pitch','targetPitch'],['distance','targetDistance']]){
+      if(Math.abs(camera[name]-camera[targetName])>.0001){camera[name]+=(camera[targetName]-camera[name])*ease;needsRender=true;}
+      else camera[name]=camera[targetName];
+    }
+    if(!needsRender)return;
+    pose(time);updateCamera();renderLayer('ground');renderLayer('decals');renderLayer('world');needsRender=false;
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
